@@ -4,15 +4,16 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import axios from "axios";
-import Image from "next/image";
 import { authHeader } from "@/app/Auth/AuthHeader/authHeader";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import LoadingComponent from "@/components/Loading/LoadingComponent";
-import { Heart, Star, MapPin, BedDouble, Users, ArrowRight, Building2 } from "lucide-react";
-import noImage from "@/asset/no-image.jpg";
+import { Heart, BedDouble, Building2 } from "lucide-react";
+import HotelCard from "@/components/Card/HotelCard";
 import ModalLayout from "@/components/ModelLayout/Modellayout";
 import LoginRegistrationModel from "@/components/LoginRegModel/LoginRegistrationModel";
+import SearchCard from "@/components/Card/SearchCard";
+import { SearchRoomIF } from "@/app/SearchResult/page";
 
 interface ShortlistedHotel {
     _id: string;
@@ -113,54 +114,17 @@ export default function MyShortlistPage() {
                     hotels.length === 0
                         ? <EmptyState type="hotels" onExplore={() => router.push('/')} />
                         : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                                {hotels.map((item, i) => {
-                                    const h = item.hotel_id;
-                                    const img = h.hotel_image?.[0];
-                                    return (
-                                        <motion.div
-                                            key={item._id}
-                                            initial={{ opacity: 0, y: 12 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: i * 0.05 }}
-                                            className="group bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C9A66B]/30 transition-all duration-300 cursor-pointer"
-                                            onClick={() => router.push(`/Hotel-details?hotel_id=${h._id}`)}
-                                        >
-                                            {/* Image */}
-                                            <div className="relative h-44 overflow-hidden">
-                                                <Image
-                                                    src={img ? `${process.env.NEXT_PUBLIC_IMAGE_URL}/${img}` : noImage}
-                                                    alt={h.name}
-                                                    fill className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                                />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                                                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center">
-                                                    <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-                                                </div>
-                                                {h.rating && (
-                                                    <div className="absolute bottom-3 left-3 flex items-center gap-1 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full">
-                                                        <Star className="w-3 h-3 text-[#C9A66B] fill-[#C9A66B]" />
-                                                        {h.rating.toFixed(1)}
-                                                    </div>
-                                                )}
-                                            </div>
-                                            {/* Info */}
-                                            <div className="p-4">
-                                                <h3 className="font-playfair font-bold text-gray-900 dark:text-white text-base mb-1 truncate">{h.name}</h3>
-                                                {h.city && (
-                                                    <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400 mb-3">
-                                                        <MapPin className="w-3 h-3 flex-shrink-0" />
-                                                        <span className="truncate">{h.city}</span>
-                                                    </div>
-                                                )}
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-xs text-gray-400 dark:text-gray-500">View details</span>
-                                                    <ArrowRight className="w-4 h-4 text-[#C9A66B]" />
-                                                </div>
-                                            </div>
-                                        </motion.div>
-                                    );
-                                })}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                {hotels.map((item, i) => (
+                                    <motion.div
+                                        key={item._id}
+                                        initial={{ opacity: 0, y: 12 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: i * 0.05 }}
+                                    >
+                                        <HotelCard hotel={{ ...item.hotel_id, is_shortlisted: true }} />
+                                    </motion.div>
+                                ))}
                             </div>
                         )
                 )}
@@ -170,53 +134,32 @@ export default function MyShortlistPage() {
                     rooms.length === 0
                         ? <EmptyState type="rooms" onExplore={() => router.push('/')} />
                         : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 {rooms.map((item, i) => {
                                     const r = item.room_id;
-                                    const img = r.room_images?.[0];
+                                    // Map to SearchRoomIF shape
+                                    const roomCard: SearchRoomIF = {
+                                        _id: r._id,
+                                        hotel_id: item.hotel_id?._id || "",
+                                        room_type: r.room_type,
+                                        price_per_night: r.price_per_night,
+                                        max_occupancy: r.max_occupancy || 1,
+                                        image: r.room_images?.[0] || null,
+                                        amenities: r.amenities || null,
+                                        bed_type: "",
+                                        rating: 0,
+                                        is_shortlisted: true,
+                                        check_in_time: "",
+                                        check_out_time: "",
+                                    };
                                     return (
                                         <motion.div
                                             key={item._id}
                                             initial={{ opacity: 0, y: 12 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ delay: i * 0.05 }}
-                                            className="group bg-white dark:bg-slate-800 rounded-2xl border border-gray-200 dark:border-slate-700 overflow-hidden shadow-sm hover:shadow-lg hover:border-[#C9A66B]/30 transition-all duration-300 cursor-pointer"
-                                            onClick={() => router.push(`/Room-details?roomId=${r._id}`)}
                                         >
-                                            {/* Image */}
-                                            <div className="relative h-44 overflow-hidden">
-                                                <Image
-                                                    src={img ? `${process.env.NEXT_PUBLIC_IMAGE_URL}/${img}` : noImage}
-                                                    alt={r.room_type}
-                                                    fill className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                                />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                                                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center">
-                                                    <Heart className="w-4 h-4 text-red-500 fill-red-500" />
-                                                </div>
-                                                <div className="absolute bottom-3 left-3 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded-full">
-                                                    Room {r.room_number}
-                                                </div>
-                                            </div>
-                                            {/* Info */}
-                                            <div className="p-4">
-                                                <h3 className="font-playfair font-bold text-gray-900 dark:text-white text-base mb-1">{r.room_type}</h3>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 truncate">
-                                                    {r.hotel_name || item.hotel_id?.name}
-                                                    {item.hotel_id?.city ? ` · ${item.hotel_id.city}` : ""}
-                                                </p>
-                                                <div className="flex items-center justify-between">
-                                                    <div>
-                                                        <span className="text-[#C9A66B] font-bold text-sm">₹{r.price_per_night?.toLocaleString('en-IN')}</span>
-                                                        <span className="text-xs text-gray-400"> /night</span>
-                                                    </div>
-                                                    {r.max_occupancy && (
-                                                        <div className="flex items-center gap-1 text-xs text-gray-400">
-                                                            <Users className="w-3 h-3" /> {r.max_occupancy}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
+                                            <SearchCard room={roomCard} />
                                         </motion.div>
                                     );
                                 })}
