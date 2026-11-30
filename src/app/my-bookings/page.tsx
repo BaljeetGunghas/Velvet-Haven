@@ -163,7 +163,7 @@ export default function MyBookingsPage() {
                                                 </span>
                                             )}
                                             <button
-                                                onClick={() => router.push(`/Room-details?roomId=${booking.room_id}`)}
+                                                onClick={() => router.push(`/Room-details?room_id=${booking.room_id}`)}
                                                 className="ml-auto flex items-center gap-1 text-xs text-[#103F36] dark:text-[#C9A66B] font-semibold hover:underline"
                                             >
                                                 View Room <ChevronRight className="w-3.5 h-3.5" />
