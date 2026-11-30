@@ -5,86 +5,112 @@ import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import Link from "next/link";
-
-import { parseCookies } from "nookies";
 import { useHandleLogout } from "../../Hooks/handleLogout";
-// import Image from "next/image";
+import { User, CalendarDays, Heart, LayoutDashboard, LogOut, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
-// const userAvatar = "@/asset/useravatar.svg";
+const menuItems = [
+  { href: "/Auth/myprofile", label: "View Profile",   icon: User,            hostOnly: false },
+  { href: "/my-bookings",    label: "My Bookings",    icon: CalendarDays,    hostOnly: false },
+  { href: "/my-shortlist",   label: "My Shortlist",   icon: Heart,           hostOnly: false },
+  { href: "/Admin/dashboard",label: "Dashboard",      icon: LayoutDashboard, hostOnly: true  },
+];
 
 const AvatarDropdown = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const { userDetails } = useSelector((state: RootState) => state.userProfile);
   const handleLogout = useHandleLogout();
+  const [isOpen, setIsOpen] = useState(false);
+  const userRole = user?.userRole?.toLowerCase() || "user";
+  const isHost = userRole === "host" || userRole === "admin";
 
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const cookies = parseCookies();
-  const userRole = cookies.userRole;
+  const initials = user?.name
+    ? user.name.split(" ").map((w: string) => w[0].toUpperCase()).join("")
+    : "GU";
+
+  const avatarSrc = `${process.env.NEXT_PUBLIC_IMAGE_URL}/${
+    userDetails?.profile_picture || user?.profile_picture || ""
+  }`;
 
   return (
     <div
       className="relative"
-      onMouseEnter={() => setIsDropdownOpen(true)}
-      onMouseLeave={() => setIsDropdownOpen(false)}
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
     >
-      {/* Avatar */}
-      <div className="w-10 h-10 bg-slate-400 rounded-full grid place-items-center cursor-pointer">
-        <Avatar className="w-10 h-10 bg-slate-400 rounded-full grid place-items-center">
-          <AvatarImage
-            src={`${process.env.NEXT_PUBLIC_IMAGE_URL}/${
-              userDetails?.profile_picture
-                ? userDetails?.profile_picture
-                : user?.profile_picture
-            }`}
-            alt="User Avatar"
-            className="w-10 h-10 rounded-full object-cover "
-          />
-          <AvatarFallback>
-            {user?.name
-              ? user.name
-                  .split(" ")
-                  .map((word) => word[0].toUpperCase())
-                  .join(" ")
-              : "G U"}
+      {/* Avatar button */}
+      <div className="w-10 h-10 rounded-full ring-2 ring-transparent hover:ring-[#C9A66B]/50 transition-all duration-200 cursor-pointer">
+        <Avatar className="w-10 h-10 rounded-full overflow-hidden">
+          <AvatarImage src={avatarSrc} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+          <AvatarFallback className="w-10 h-10 rounded-full bg-[#103F36] text-white text-sm font-semibold flex items-center justify-center">
+            {initials}
           </AvatarFallback>
         </Avatar>
       </div>
 
-      {/* Dropdown Menu */}
-      {isDropdownOpen && (
-        <div className="absolute right-0 w-48 pt-2">
-          <div className=" bg-white rounded-lg shadow-lg transition-opacity duration-200 z-10">
-            <ul className="py-2">
-              <li>
-                <Link
-                  href="/Auth/myprofile"
-                  className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  View Profile
-                </Link>
-              </li>
-              {userRole === "host" && (
-                <li>
-                  <Link
-                    href="/Admin/dashboard"
-                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    Admin
-                  </Link>
-                </li>
-              )}
-              <li>
-              <button
+      {/* Dropdown */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 top-full pt-2 w-56 z-50"
+          >
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-gray-100 dark:border-slate-700 overflow-hidden">
+
+              {/* User info header */}
+              <div className="px-4 py-3.5 border-b border-gray-100 dark:border-slate-700 bg-gradient-to-br from-[#103F36]/5 to-[#C9A66B]/5">
+                <div className="flex items-center gap-3">
+                  <Avatar className="w-9 h-9 rounded-full overflow-hidden flex-shrink-0">
+                    <AvatarImage src={avatarSrc} alt="Avatar" className="w-9 h-9 rounded-full object-cover" />
+                    <AvatarFallback className="w-9 h-9 rounded-full bg-[#103F36] text-white text-xs font-semibold flex items-center justify-center">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900 dark:text-white truncate capitalize">
+                      {user?.name || "Guest"}
+                    </p>
+                    <p className="text-xs text-[#C9A66B] capitalize">{userRole}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Menu items */}
+              <ul className="py-1.5">
+                {menuItems
+                  .filter(item => !item.hostOnly || isHost)
+                  .map(({ href, label, icon: Icon }) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-[#103F36]/5 dark:hover:bg-white/5 hover:text-[#103F36] dark:hover:text-white group transition-colors"
+                      >
+                        <Icon className="w-4 h-4 text-[#C9A66B] flex-shrink-0" />
+                        <span className="flex-1">{label}</span>
+                        <ChevronRight className="w-3.5 h-3.5 text-gray-300 dark:text-gray-600 group-hover:text-[#C9A66B] transition-colors" />
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+
+              {/* Logout */}
+              <div className="border-t border-gray-100 dark:border-slate-700 p-1.5">
+                <button
                   onClick={handleLogout}
-                  className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-colors"
                 >
-                  Logout
+                  <LogOut className="w-4 h-4 flex-shrink-0" />
+                  <span>Logout</span>
                 </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      )}
+              </div>
+
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
