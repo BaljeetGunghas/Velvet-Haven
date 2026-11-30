@@ -585,7 +585,7 @@ const RoomDetailsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                             {/* Left: Reviews List - 2 columns on desktop */}
                             <div className="md:col-span-2">
-                                <div className="space-y-4 max-h-[450px] overflow-y-auto pr-2 md:pr-4">
+                                <div className="space-y-4">
                                     {roomReviews?.length > 0 ? (
                                         roomReviews.map((review: RoomReview) => (
                                             <motion.div
@@ -593,7 +593,6 @@ const RoomDetailsPage = () => {
                                                 initial={{ opacity: 0, y: 10 }}
                                                 whileInView={{ opacity: 1, y: 0 }}
                                                 transition={{ duration: 0.3 }}
-                                                className="bg-white dark:bg-slate-800 rounded-xl p-4 md:p-5 border border-gray-200 dark:border-slate-700 hover:border-accent-gold/30 hover:shadow-md hover:shadow-accent-gold/10 transition-all duration-300"
                                             >
                                                 <ReviewCard review={review} />
                                             </motion.div>
