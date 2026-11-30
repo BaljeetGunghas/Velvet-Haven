@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
@@ -21,6 +21,7 @@ const AvatarDropdown = () => {
   const { userDetails } = useSelector((state: RootState) => state.userProfile);
   const handleLogout = useHandleLogout();
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const userRole = user?.userRole?.toLowerCase() || "user";
   const isHost = userRole === "host" || userRole === "admin";
 
@@ -32,21 +33,36 @@ const AvatarDropdown = () => {
     userDetails?.profile_picture || user?.profile_picture || ""
   }`;
 
+  // Close on outside click / touch
+  useEffect(() => {
+    const handler = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    document.addEventListener("touchstart", handler);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("touchstart", handler);
+    };
+  }, []);
+
   return (
-    <div
-      className="relative"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-    >
-      {/* Avatar button */}
-      <div className="w-10 h-10 rounded-full ring-2 ring-transparent hover:ring-[#C9A66B]/50 transition-all duration-200 cursor-pointer">
-        <Avatar className="w-10 h-10 rounded-full overflow-hidden">
-          <AvatarImage src={avatarSrc} alt="Avatar" className="w-10 h-10 rounded-full object-cover" />
+    <div ref={containerRef} className="relative">
+      {/* Avatar button — click/tap to toggle */}
+      <button
+        onClick={() => setIsOpen(prev => !prev)}
+        className="w-10 h-10 rounded-full ring-2 ring-transparent hover:ring-[#C9A66B]/50 focus:ring-[#C9A66B]/50 transition-all duration-200 cursor-pointer overflow-hidden flex items-center justify-center flex-shrink-0"
+        aria-label="Open user menu"
+      >
+        <Avatar className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+          <AvatarImage src={avatarSrc} alt="Avatar" className="w-full h-full rounded-full object-cover" />
           <AvatarFallback className="w-10 h-10 rounded-full bg-[#103F36] text-white text-sm font-semibold flex items-center justify-center">
             {initials}
           </AvatarFallback>
         </Avatar>
-      </div>
+      </button>
 
       {/* Dropdown */}
       <AnimatePresence>
@@ -86,6 +102,7 @@ const AvatarDropdown = () => {
                     <li key={href}>
                       <Link
                         href={href}
+                        onClick={() => setIsOpen(false)}
                         className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-[#103F36]/5 dark:hover:bg-white/5 hover:text-[#103F36] dark:hover:text-white group transition-colors"
                       >
                         <Icon className="w-4 h-4 text-[#C9A66B] flex-shrink-0" />
@@ -99,7 +116,7 @@ const AvatarDropdown = () => {
               {/* Logout */}
               <div className="border-t border-gray-100 dark:border-slate-700 p-1.5">
                 <button
-                  onClick={handleLogout}
+                  onClick={() => { setIsOpen(false); handleLogout(); }}
                   className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-colors"
                 >
                   <LogOut className="w-4 h-4 flex-shrink-0" />

@@ -9,7 +9,7 @@ import LoginRegistrationModel from "../LoginRegModel/LoginRegistrationModel";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import AvatarDropdown from "./AvtarDropDown";
-import { Menu, X, Home, Info, Mail, MapPin, UtensilsCrossed, LogIn } from "lucide-react";
+import { Menu, X, Home, Info, Mail, MapPin, UtensilsCrossed, LogIn, User, CalendarDays, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 
 const Header = () => {
@@ -141,40 +141,24 @@ const Header = () => {
                 <span className="hidden sm:inline">Sign In</span>
               </motion.button>
             )}
-            {/* Avatar Dropdown - Only show when authenticated and hydrated */}
+            {/* Avatar Dropdown - visible on all screen sizes */}
             {isHydrated && isAuthenticated && (
-              <div className="hidden sm:block">
-                <AvatarDropdown />
-              </div>
+              <AvatarDropdown />
             )}
 
             {/* Mobile Menu Toggle */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`sm:hidden p-2 rounded-lg transition-all duration-300 ${
+              className={`sm:hidden w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300 ring-2 ${
                 isScrolled
-                  ? "hover:bg-primary-green/10 dark:hover:bg-accent-gold/20"
-                  : "hover:bg-white/10 dark:hover:bg-primary-green/20"
+                  ? "bg-primary-green/10 ring-primary-green/20 hover:bg-primary-green/20"
+                  : "bg-white/15 ring-white/20 hover:bg-white/25"
               }`}
             >
               {isMobileMenuOpen ? (
-                <X
-                  size={24}
-                  className={
-                    isScrolled
-                      ? "text-primary-green dark:text-accent-gold"
-                      : "text-white"
-                  }
-                />
+                <X size={20} className={isScrolled ? "text-primary-green dark:text-white" : "text-white"} />
               ) : (
-                <Menu
-                  size={24}
-                  className={
-                    isScrolled
-                      ? "text-primary-green dark:text-accent-gold"
-                      : "text-white"
-                  }
-                />
+                <Menu size={20} className={isScrolled ? "text-primary-green dark:text-white" : "text-white"} />
               )}
             </button>
           </div>
@@ -217,6 +201,31 @@ const Header = () => {
 
           {/* Divider */}
           {isHydrated && <div className="my-2 border-t border-accent-gold/20"></div>}
+
+          {/* Mobile profile links - Only show when authenticated */}
+          {isHydrated && isAuthenticated && (
+            <>
+              {[
+                { href: "/Auth/myprofile", label: "My Profile", icon: User },
+                { href: "/my-bookings",    label: "My Bookings", icon: CalendarDays },
+                { href: "/my-shortlist",   label: "My Shortlist", icon: Heart },
+              ].map(({ href, label, icon: Icon }) => (
+                <motion.div key={href} whileHover={{ x: 8 }} whileTap={{ scale: 0.98 }}>
+                  <Link
+                    href={href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center gap-4 px-5 py-4 text-white hover:bg-accent-gold/25 hover:text-accent-gold rounded-xl transition-all duration-300 font-semibold group hover:shadow-md"
+                  >
+                    <div className="p-2.5 bg-accent-gold/10 rounded-lg group-hover:bg-accent-gold/30 transition-all duration-300">
+                      <Icon size={22} className="group-hover:scale-110 transition-transform" />
+                    </div>
+                    <span className="text-base">{label}</span>
+                  </Link>
+                </motion.div>
+              ))}
+              <div className="my-2 border-t border-accent-gold/20"></div>
+            </>
+          )}
 
           {/* Mobile Sign In - Only show when not authenticated and hydrated */}
           {isHydrated && !isAuthenticated && (
