@@ -33,9 +33,13 @@ interface CustomRange {
     key: string;
 }
 
+const today = new Date();
+const tomorrow = new Date(today);
+tomorrow.setDate(today.getDate() + 1);
+
 const defaultDateRange: CustomRange = {
-    startDate: undefined,
-    endDate: undefined,
+    startDate: today,
+    endDate: tomorrow,
     key: "selection",
 };
 
@@ -47,7 +51,9 @@ interface BookingFormProps {
 const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
     const { user } = useSelector((state: RootState) => state.auth as { user: { id: string | null } });
     const [date, setDate] = useState<Range>(defaultDateRange);
-    const [guests, setGuests] = useState<number>(1);
+    const [adults, setAdults] = useState<number>(1);
+    const [children, setChildren] = useState<number>(0);
+    const [specialRequests, setSpecialRequests] = useState<string>("");
     const [paymentLoading, setPaymentLoading] = useState<boolean>(false);
     const [isRegistrationModelOpen, setIsRegistrationModelOpen] =
         useState<boolean>(false);
@@ -57,6 +63,7 @@ const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
     const subtotal = roomPrice * nights;
     const gst = subtotal * 0.18;
     const totalAmount = subtotal + gst;
+    const totalGuests = adults + children;
 
 
     const router = useRouter();
@@ -71,7 +78,9 @@ const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
                     hotel_id: room.hotel_id,
                     check_in_date: date.startDate,
                     check_out_date: date.endDate,
-                    total_guests: guests,
+                    adults,
+                    children,
+                    special_requests: specialRequests,
                 };
                 const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/payment/create-payment`,
                     createPaymentData,
@@ -153,20 +162,51 @@ const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
                         Check in: {room.check_in_time} | Check out: {room.check_out_time}
                     </span>
 
-                    {/* Number of Guests */}
-                    <label className="block text-xs uppercase tracking-widest font-semibold text-gray-600 dark:text-gray-400 mb-3 mt-6">Number of Guests</label>
-                    <input
-                        type="number"
-                        min={1}
-                        max={room.max_occupancy}
-                        className="w-full px-4 py-2 sm:py-3 border border-gray-200 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white dark:bg-slate-700 focus:outline-none focus:border-accent-gold/50 focus:ring-2 focus:ring-accent-gold/20 transition-all"
-                        value={`${guests}`}
-                        placeholder="Number of guests"
-                        onChange={(e) => setGuests(Math.min(Math.max(parseInt(e.target.value) || 1, 1), room.max_occupancy))}
-                    />
+                    {/* Adults & Children */}
+                    <label className="block text-xs uppercase tracking-widest font-semibold text-gray-600 dark:text-gray-400 mb-3 mt-6">Guests</label>
+                    <div className="grid grid-cols-2 gap-3">
+                        <div>
+                            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1.5">Adults</label>
+                            <input
+                                type="number"
+                                min={1}
+                                max={room.max_occupancy}
+                                className="w-full px-4 py-2 sm:py-3 border border-gray-200 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white dark:bg-slate-700 focus:outline-none focus:border-accent-gold/50 focus:ring-2 focus:ring-accent-gold/20 transition-all"
+                                value={`${adults}`}
+                                onChange={(e) => {
+                                    const val = Math.min(Math.max(parseInt(e.target.value) || 1, 1), room.max_occupancy);
+                                    setAdults(val);
+                                }}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs text-gray-500 dark:text-gray-400 mb-1.5">Children <span className="text-gray-400">(under 12)</span></label>
+                            <input
+                                type="number"
+                                min={0}
+                                max={Math.max(room.max_occupancy - adults, 0)}
+                                className="w-full px-4 py-2 sm:py-3 border border-gray-200 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white dark:bg-slate-700 focus:outline-none focus:border-accent-gold/50 focus:ring-2 focus:ring-accent-gold/20 transition-all"
+                                value={`${children}`}
+                                onChange={(e) => {
+                                    const val = Math.min(Math.max(parseInt(e.target.value) || 0, 0), Math.max(room.max_occupancy - adults, 0));
+                                    setChildren(val);
+                                }}
+                            />
+                        </div>
+                    </div>
                     <span className="text-xs text-gray-500 dark:text-gray-400 font-semibold mt-2 block">
-                        Maximum {room.max_occupancy} guest{room.max_occupancy !== 1 ? 's' : ''}
+                        {totalGuests} guest{totalGuests !== 1 ? 's' : ''} · Maximum {room.max_occupancy}
                     </span>
+
+                    {/* Special Requests */}
+                    <label className="block text-xs uppercase tracking-widest font-semibold text-gray-600 dark:text-gray-400 mb-3 mt-6">Special Requests <span className="normal-case text-gray-400 font-normal">(optional)</span></label>
+                    <textarea
+                        rows={3}
+                        className="w-full px-4 py-3 border border-gray-200 dark:border-slate-600 rounded-lg text-gray-900 dark:text-white dark:bg-slate-700 focus:outline-none focus:border-accent-gold/50 focus:ring-2 focus:ring-accent-gold/20 transition-all resize-none text-sm"
+                        placeholder="e.g. Early check-in, extra pillow, high floor..."
+                        value={specialRequests}
+                        onChange={(e) => setSpecialRequests(e.target.value)}
+                    />
                 </div>
 
                 {/* Divider - Responsive */}
@@ -189,6 +229,12 @@ const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
                         <div className="flex justify-between items-center text-sm md:text-base">
                             <p className="text-gray-600 dark:text-gray-400">Number of nights:</p>
                             <span className="font-semibold text-gray-900 dark:text-white">{nights}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-sm md:text-base">
+                            <p className="text-gray-600 dark:text-gray-400">Guests:</p>
+                            <span className="font-semibold text-gray-900 dark:text-white">
+                                {adults} adult{adults !== 1 ? 's' : ''}{children > 0 ? `, ${children} child${children !== 1 ? 'ren' : ''}` : ''}
+                            </span>
                         </div>
 
                         {/* Horizontal Line */}
@@ -220,7 +266,7 @@ const BookingForm: React.FC<BookingFormProps> = ({ room }) => {
                     <div className="mt-6 pt-4">
                         <Button
                             onClick={handlePayment}
-                            disabled={!date.startDate || !date.endDate || guests <= 0 || paymentLoading}
+                            disabled={!date.startDate || !date.endDate || adults <= 0 || paymentLoading}
                             className="w-full bg-gradient-to-r from-accent-gold to-accent-gold/90 text-white py-3 sm:py-4 px-4 rounded-lg font-semibold text-base sm:text-lg transition-all duration-300 hover:shadow-lg hover:shadow-accent-gold/30 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 min-h-[44px]">
                             {paymentLoading ? (
                                 <>

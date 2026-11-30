@@ -205,7 +205,7 @@ const HotelDetailsPage = () => {
                 transition={{ duration: 0.5, delay: 0.5 }}
                 className="mb-12"
               >
-                <ReviewsSection hotel={hotelDetails} />
+                <ReviewsSection hotel={hotelDetails} hotelId={hotelId!} />
               </motion.div>
 
               {/* Rooms Section */}

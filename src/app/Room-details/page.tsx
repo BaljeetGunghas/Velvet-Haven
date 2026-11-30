@@ -478,40 +478,72 @@ const RoomDetailsPage = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.7 }}
-                        className="w-full max-w-7xl mx-auto"
+                        className="w-full max-w-7xl mx-auto my-12"
                     >
-                        <div className="my-12 bg-white dark:bg-slate-800 rounded-3xl border border-gray-200 dark:border-slate-700 shadow-lg hover:shadow-2xl hover:shadow-accent-gold/20 transition-all duration-300 p-6 md:p-8 overflow-hidden">
-                            <h3 className="text-xl font-playfair font-bold text-primary-green dark:text-white mb-6">About this Hotel</h3>
-                            <div className="flex flex-col md:flex-row gap-6 items-start">
-                                <Image
-                                    src={hotelDetails?.hotelImage ? `${process.env.NEXT_PUBLIC_IMAGE_URL}/${hotelDetails?.hotelImage}` : noImage}
-                                    alt="hotel"
-                                    className="w-24 h-24 md:w-32 md:h-32 rounded-2xl object-cover flex-shrink-0 shadow-lg"
-                                    loading="lazy"
-                                    width={200 as unknown as number}
-                                    height={200 as unknown as number}
-                                />
-                                <div className="flex-1">
-                                    <h2 className="text-2xl font-bold text-primary-green dark:text-white mb-2">{hotelDetails?.hotel_name}</h2>
-                                    <p className="text-gray-600 dark:text-gray-400 text-sm mb-3">{hotelDetails?.hotelAddress}</p>
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <div className="flex gap-1">
-                                            {Array.from({ length: 5 }).map((_, index) => {
-                                                const ratingValue = hotelDetails?.hotelRating || 0;
-                                                return index + 1 <= Math.floor(ratingValue) ? (
-                                                    <FaStar key={index} className="text-yellow-400 w-4 h-4" />
-                                                ) : index < ratingValue && ratingValue % 1 !== 0 ? (
-                                                    <FaStarHalfAlt key={index} className="text-yellow-400 w-4 h-4" />
-                                                ) : (
-                                                    <FaRegStar key={index} className="text-gray-300 dark:text-gray-600 w-4 h-4" />
-                                                );
-                                            })}
+                        <div className="flex items-center gap-3 mb-5">
+                            <div className="h-1 w-8 bg-gradient-to-r from-accent-gold to-accent-gold/50 rounded-full" />
+                            <span className="text-xs uppercase tracking-widest font-semibold text-accent-gold">Property</span>
+                        </div>
+
+                        {/* Frosted glass over blurred hotel image */}
+                        <div className="relative rounded-3xl overflow-hidden h-64 group shadow-xl hover:shadow-2xl hover:shadow-accent-gold/20 transition-all duration-300">
+                            {/* Full blurred background image */}
+                            <Image
+                                src={hotelDetails?.hotelImage ? `${process.env.NEXT_PUBLIC_IMAGE_URL}/${hotelDetails?.hotelImage}` : noImage}
+                                alt="hotel bg"
+                                fill
+                                className="object-cover scale-110 blur-sm transition-all duration-700 group-hover:scale-125 group-hover:blur-md"
+                            />
+                            {/* Dark scrim */}
+                            <div className="absolute inset-0 bg-black/40" />
+
+                            {/* Frosted glass panel */}
+                            <div className="absolute inset-4 md:inset-6 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-inner flex flex-col md:flex-row items-center md:items-stretch overflow-hidden">
+                                {/* Solid image preview on left (desktop) */}
+                                <div className="relative hidden md:block w-48 flex-shrink-0">
+                                    <Image
+                                        src={hotelDetails?.hotelImage ? `${process.env.NEXT_PUBLIC_IMAGE_URL}/${hotelDetails?.hotelImage}` : noImage}
+                                        alt="hotel"
+                                        fill
+                                        className="object-cover"
+                                    />
+                                </div>
+
+                                {/* Info */}
+                                <div className="flex-1 p-5 md:p-7 flex flex-col justify-center gap-3">
+                                    <p className="text-[#C9A66B] text-xs uppercase tracking-widest font-semibold">About this Hotel</p>
+                                    <h2 className="text-xl sm:text-2xl font-playfair font-bold text-white leading-tight">
+                                        {hotelDetails?.hotel_name}
+                                    </h2>
+                                    <div className="flex items-center gap-4 flex-wrap">
+                                        <p className="text-white/70 text-xs flex items-center gap-1">
+                                            <svg className="w-3 h-3 text-[#C9A66B]" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                                            </svg>
+                                            {hotelDetails?.hotelAddress}
+                                        </p>
+                                        <div className="flex items-center gap-1.5">
+                                            <div className="flex gap-0.5">
+                                                {Array.from({ length: 5 }).map((_, index) => {
+                                                    const ratingValue = hotelDetails?.hotelRating || 0;
+                                                    return index + 1 <= Math.floor(ratingValue) ? (
+                                                        <FaStar key={index} className="text-[#C9A66B] w-3 h-3" />
+                                                    ) : index < ratingValue && ratingValue % 1 !== 0 ? (
+                                                        <FaStarHalfAlt key={index} className="text-[#C9A66B] w-3 h-3" />
+                                                    ) : (
+                                                        <FaRegStar key={index} className="text-white/30 w-3 h-3" />
+                                                    );
+                                                })}
+                                            </div>
+                                            <span className="text-white text-xs font-bold">{hotelDetails?.hotelRating?.toFixed(1)}</span>
                                         </div>
-                                        <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">{hotelDetails?.hotelRating?.toFixed(1) || 'N/A'}/5</span>
                                     </div>
-                                    <Link href={`/Hotel-details?hotel_id=${hotelDetails?.hotelId}`} className="inline-flex items-center gap-2 bg-gradient-to-r from-accent-gold to-accent-gold/90 text-white px-6 py-2 rounded-lg hover:shadow-lg hover:shadow-accent-gold/30 transition-all font-semibold text-sm">
+                                    <Link
+                                        href={`/Hotel-details?hotel_id=${hotelDetails?.hotelId}`}
+                                        className="inline-flex items-center gap-2 bg-[#C9A66B] hover:bg-[#b8924e] text-white px-5 py-2.5 rounded-xl font-semibold text-xs shadow-lg shadow-black/30 transition-all duration-300 active:scale-95 w-fit mt-1"
+                                    >
                                         View Hotel Details
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                         </svg>
                                     </Link>
@@ -553,7 +585,7 @@ const RoomDetailsPage = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                             {/* Left: Reviews List - 2 columns on desktop */}
                             <div className="md:col-span-2">
-                                <div className="space-y-4 max-h-[450px] overflow-y-auto pr-2 md:pr-4">
+                                <div className="space-y-4">
                                     {roomReviews?.length > 0 ? (
                                         roomReviews.map((review: RoomReview) => (
                                             <motion.div
@@ -561,7 +593,6 @@ const RoomDetailsPage = () => {
                                                 initial={{ opacity: 0, y: 10 }}
                                                 whileInView={{ opacity: 1, y: 0 }}
                                                 transition={{ duration: 0.3 }}
-                                                className="bg-white dark:bg-slate-800 rounded-xl p-4 md:p-5 border border-gray-200 dark:border-slate-700 hover:border-accent-gold/30 hover:shadow-md hover:shadow-accent-gold/10 transition-all duration-300"
                                             >
                                                 <ReviewCard review={review} />
                                             </motion.div>
